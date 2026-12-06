@@ -1,0 +1,136 @@
+---
+import { horarioTexto } from "../lib/chat";
+---
+<div class="chat-sitio">
+    <button id="chat-abrir" type="button" aria-expanded="false" aria-controls="chat-panel">Chatea con nosotros</button>
+    <section id="chat-panel" hidden aria-labelledby="chat-titulo">
+        <header>
+            <h2 id="chat-titulo">Chat con el equipo</h2>
+            <button id="chat-cerrar" type="button" aria-label="Cerrar chat">×</button>
+        </header>
+        <p class="chat-horario">{horarioTexto}</p>
+        <p id="chat-estado" role="status">Consultando disponibilidad…</p>
+        <ol id="chat-mensajes" aria-live="polite" aria-label="Conversación"></ol>
+        <form id="chat-form" hidden>
+            <label id="chat-correo" hidden>Correo para recibir respuesta
+                <input type="email" name="correo" maxlength="254" autocomplete="email" />
+            </label>
+            <label>Mensaje
+                <textarea name="texto" required maxlength="2000" rows="2"></textarea>
+            </label>
+            <p class="chat-horario">Evita incluir RUT, documentos o detalles sensibles.</p>
+            <button type="submit">Enviar</button>
+        </form>
+        <p id="chat-error" role="status"></p>
+    </section>
+</div>
+
+<script>
+    import { pintarMensajes, type Mensaje } from "../lib/chat-ui";
+
+    const abrir = document.querySelector<HTMLButtonElement>("#chat-abrir")!;
+    const cerrar = document.querySelector<HTMLButtonElement>("#chat-cerrar")!;
+    const panel = document.querySelector<HTMLElement>("#chat-panel")!;
+    const formulario = document.querySelector<HTMLFormElement>("#chat-form")!;
+    const campo = document.querySelector<HTMLLabelElement>("#chat-correo")!;
+    const correo = campo.querySelector("input")!;
+    const lista = document.querySelector<HTMLOListElement>("#chat-mensajes")!;
+    const estado = document.querySelector("#chat-estado")!;
+    const error = document.querySelector("#chat-error")!;
+    const boton = formulario.querySelector("button")!;
+    let reloj: number | undefined;
+    let ocupado = false;
+    let consulta = 0;
+
+    interface DatosChat {
+        abierto: boolean;
+        disponible: boolean;
+        tieneCorreo?: boolean;
+        mensajes?: Mensaje[];
+        error?: string;
+    }
+
+    function actualizar(datos: DatosChat) {
+        estado.textContent = datos.disponible ? "Equipo disponible"
+            : datos.abierto ? "Equipo ocupado. Puedes dejar un mensaje."
+            : "Fuera de horario. Puedes dejar un mensaje.";
+        campo.hidden = datos.disponible || Boolean(datos.tieneCorreo);
+        correo.required = !campo.hidden;
+        correo.disabled = campo.hidden;
+        if (datos.mensajes) pintarMensajes(lista, datos.mensajes);
+        formulario.hidden = false;
+    }
+
+    async function consultar() {
+        if (ocupado || document.hidden) return;
+        const turno = ++consulta;
+        try {
+            const respuesta = await fetch("/api/chat");
+            const datos = await respuesta.json();
+            if (turno !== consulta || panel.hidden) return;
+            if (!respuesta.ok) throw new Error();
+            actualizar(datos);
+        } catch {
+            if (turno === consulta && !panel.hidden) estado.textContent = "No pudimos consultar la disponibilidad.";
+        }
+    }
+
+    function mostrar(visible: boolean) {
+        panel.hidden = !visible;
+        abrir.hidden = visible;
+        abrir.setAttribute("aria-expanded", String(visible));
+        if (visible) {
+            cerrar.focus();
+            void consultar();
+            reloj = window.setInterval(consultar, 5000);
+        } else {
+            window.clearInterval(reloj);
+            abrir.focus();
+        }
+    }
+    abrir.addEventListener("click", () => mostrar(true));
+    cerrar.addEventListener("click", () => mostrar(false));
+    panel.addEventListener("keydown", (evento) => {
+        if (evento.key === "Escape") mostrar(false);
+    });
+    formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        if (ocupado) return;
+        ocupado = true;
+        ++consulta;
+        boton.disabled = true;
+        error.textContent = "";
+        try {
+            const respuesta = await fetch("/api/chat", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(Object.fromEntries(new FormData(formulario))),
+            });
+            const datos = await respuesta.json();
+            if (typeof datos.abierto === "boolean") actualizar(datos);
+            if (respuesta.ok) formulario.reset();
+            error.textContent = respuesta.ok && !datos.disponible
+                ? "Mensaje recibido. El equipo podrá responderte por correo." : datos.error ?? "";
+        } catch {
+            error.textContent = "No se pudo enviar el mensaje. Inténtalo nuevamente.";
+        } finally {
+            ocupado = false;
+            boton.disabled = false;
+        }
+    });
+</script>
+
+<style>
+    .chat-sitio { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; line-height: 1.4; }
+    button { background: #252321; color: white; border-radius: .65rem; padding: .65rem .9rem; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    section { width: min(23rem, calc(100vw - 2rem)); max-height: min(38rem, calc(100dvh - 2rem)); overflow: auto; border: 1px solid #dedad5; border-radius: 1rem; padding: 1rem; background: white; color: #252321; box-shadow: 0 12px 32px #0003; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    h2 { font-weight: 700; }
+    p { margin: .5rem 0; }
+    .chat-horario { font-size: .8rem; }
+    ol { display: grid; gap: .5rem; max-height: 11rem; overflow: auto; }
+    label { display: block; margin-top: .55rem; font-size: .88rem; }
+    [hidden] { display: none !important; }
+    input, textarea { display: block; width: 100%; border: 1px solid #76716b; border-radius: .4rem; padding: .45rem; }
+    :global(.chat-mensaje) { white-space: pre-wrap; overflow-wrap: anywhere; padding: .55rem; border-radius: .5rem; background: #f4efea; }
+</style>
