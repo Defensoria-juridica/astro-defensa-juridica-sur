@@ -1,0 +1,57 @@
+---
+import "../styles/global.css";
+
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+---
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Confirmar valoración | Defensa Jurídica Sur</title>
+</head>
+<body>
+    <main class="container mx-auto max-w-xl px-4 py-24">
+        <h1 class="mb-5 text-3xl font-bold">Confirmar valoración</h1>
+        <button type="button" hidden id="confirmar-voto" class="rounded-lg bg-black px-4 py-2 text-white">Guardar valoración</button>
+        <p id="estado-voto" role="status" class="mt-4"></p>
+        <noscript>Activa JavaScript para confirmar tu valoración.</noscript>
+        <a href="/consultas-juridicas/" class="mt-5 inline-block font-semibold underline">Volver al foro</a>
+    </main>
+</body>
+</html>
+
+<script>
+    const boton = document.querySelector<HTMLButtonElement>("#confirmar-voto");
+    const estado = document.querySelector("#estado-voto");
+    const token = window.location.hash.slice(1);
+
+    if (boton && estado) {
+        if (token) {
+            history.replaceState(null, "", window.location.pathname);
+            boton.hidden = false;
+            boton.addEventListener("click", async () => {
+                boton.disabled = true;
+                estado.textContent = "Guardando valoración…";
+                try {
+                    const respuesta = await fetch("/api/valoraciones", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ token }),
+                    });
+                    const resultado = await respuesta.json();
+                    estado.textContent = resultado.mensaje;
+                    boton.hidden = respuesta.ok || respuesta.status === 400 || respuesta.status === 409;
+                } catch {
+                    estado.textContent = "No pudimos guardar tu valoración. Inténtalo nuevamente.";
+                } finally {
+                    boton.disabled = false;
+                }
+            });
+        } else {
+            estado.textContent = "Abre el enlace que recibiste por correo para confirmar tu valoración.";
+        }
+    }
+</script>

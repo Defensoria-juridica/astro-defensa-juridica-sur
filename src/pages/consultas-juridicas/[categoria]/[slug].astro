@@ -1,6 +1,8 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import ForumContact from '../../../components/forum/ForumContact.astro';
+import ValoracionRespuesta from "../../../components/forum/ValoracionRespuesta.astro";
+import { rpcValoraciones, valoracionesActivas } from "../../../lib/valoraciones";
 import { consultarSupabase } from "../../../lib/supabase";
 
 const { categoria, slug } = Astro.params;
@@ -9,14 +11,32 @@ interface ConsultaPublica {
     detalle: string;
     publicada_en: string | null;
     categorias: { nombre: string; slug: string } | null;
-    respuestas: Array<{ contenido: string; autor: string; creada_en: string }>;
+    respuestas: Array<{ id: string; contenido: string; autor: string; creada_en: string }>;
 }
 
 const resultados = await consultarSupabase<ConsultaPublica[]>(
-    `consultas?select=titulo,detalle,publicada_en,categorias!inner(nombre,slug),respuestas(contenido,autor,creada_en)&slug=eq.${encodeURIComponent(slug ?? "")}&categorias.slug=eq.${encodeURIComponent(categoria ?? "")}&estado=eq.publicada&respuestas.publicada=eq.true&limit=1`,
+    `consultas?select=titulo,detalle,publicada_en,categorias!inner(nombre,slug),respuestas(id,contenido,autor,creada_en)&slug=eq.${encodeURIComponent(slug ?? "")}&categorias.slug=eq.${encodeURIComponent(categoria ?? "")}&estado=eq.publicada&respuestas.publicada=eq.true&limit=1`,
 );
 const consulta = resultados[0];
 if (!consulta) return new Response("Consulta no encontrada", { status: 404 });
+
+interface ResumenValoracion {
+    respuesta_id: string;
+    cantidad: number;
+    promedio: number;
+}
+
+let resumenes: Map<string, ResumenValoracion> | undefined;
+if (valoracionesActivas && consulta.respuestas.length) {
+    try {
+        const datos = await rpcValoraciones<ResumenValoracion[]>("resumen_valoraciones", {
+            p_respuestas: consulta.respuestas.map(({ id }) => id),
+        });
+        resumenes = new Map(datos.map((resumen) => [resumen.respuesta_id, resumen]));
+    } catch {
+        console.error("No fue posible cargar las valoraciones.");
+    }
+}
 
 const description = consulta.detalle.replace(/\s+/g, " ").trim().slice(0, 155);
 const canonicalPath = `/consultas-juridicas/${categoria}/${slug}/`;
@@ -71,6 +91,7 @@ const structuredData = {
                                 {respuesta.contenido}
                             </p>
                             <p class="mt-4 text-sm font-semibold text-marron">{respuesta.autor}</p>
+                            {resumenes && <ValoracionRespuesta respuesta={respuesta.id} resumen={resumenes.get(respuesta.id)} />}
                         </section>
                     ))
                 }
