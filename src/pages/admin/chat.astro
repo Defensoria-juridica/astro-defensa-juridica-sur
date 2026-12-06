@@ -1,0 +1,157 @@
+---
+import "../../styles/global.css";
+import { sesionValida } from "../../lib/admin-auth";
+import { enHorario, horarioTexto } from "../../lib/chat";
+
+if (!(await sesionValida(Astro.cookies))) return Astro.redirect("/admin/login");
+---
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat | Administración</title>
+</head>
+<body class="bg-stone-100 text-stone-900">
+    <main class="mx-auto max-w-5xl p-5 md:p-8">
+        <a class="underline" href="/admin/consultas">← Volver a Consultas</a>
+        <h1 class="mt-4 text-3xl font-bold">Bandeja de chat</h1>
+        <p class="my-3">{horarioTexto}</p>
+        <label class="flex items-center gap-2">
+            <input id="disponible" type="checkbox" disabled={!enHorario()} />
+            Disponible para atender mientras esta pestaña esté abierta
+        </label>
+        <p id="equipo-estado" class="my-2 text-sm" role="status"></p>
+        <p id="admin-chat-error" class="my-2 text-sm" role="status"></p>
+        <div class="mt-5 grid gap-4 md:grid-cols-[1fr_2fr]">
+            <section class="rounded-xl bg-white p-4">
+                <h2 class="mb-2 font-bold">Conversaciones recientes</h2>
+                <ul id="bandeja" class="grid max-h-96 gap-2 overflow-auto"></ul>
+            </section>
+            <section class="rounded-xl bg-white p-4">
+                <h2 class="font-bold">Conversación</h2>
+                <p id="chat-elegir" class="my-2">Selecciona una conversación.</p>
+                <a id="responder-correo" hidden class="my-2 underline"></a>
+                <ol id="historial" class="grid max-h-96 gap-2 overflow-auto" aria-live="polite"></ol>
+                <form id="respuesta-chat" hidden class="mt-4">
+                    <label class="block">Respuesta en el chat
+                        <textarea name="texto" required maxlength="2000" rows="3" class="mt-1 block w-full rounded border border-stone-500 p-2"></textarea>
+                    </label>
+                    <button class="mt-2 rounded bg-stone-900 px-4 py-2 text-white" type="submit">Enviar respuesta</button>
+                </form>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
+
+<script>
+    import { pintarMensajes } from "../../lib/chat-ui";
+
+    interface Conversacion { id: string; correo: string | null; actualizada_en: string }
+    const disponible = document.querySelector<HTMLInputElement>("#disponible")!;
+    const bandeja = document.querySelector<HTMLUListElement>("#bandeja")!;
+    const historial = document.querySelector<HTMLOListElement>("#historial")!;
+    const formulario = document.querySelector<HTMLFormElement>("#respuesta-chat")!;
+    const estado = document.querySelector("#equipo-estado")!;
+    const error = document.querySelector("#admin-chat-error")!;
+    const enlace = document.querySelector<HTMLAnchorElement>("#responder-correo")!;
+    const elegir = document.querySelector<HTMLElement>("#chat-elegir")!;
+    const fechas = new Intl.DateTimeFormat("es-CL", {timeZone: "America/Santiago", dateStyle: "short", timeStyle: "short"});
+    let id = "";
+    let firma = "";
+    let lectura = 0;
+
+    async function solicitar(ruta: string, cuerpo?: object) {
+        const respuesta = await fetch("/api/admin/chat" + ruta, cuerpo && {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
+        });
+        if (respuesta.status === 401) window.location.assign("/admin/login");
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.error || "No se pudo actualizar el chat.");
+        return datos;
+    }
+
+    function mostrarEstado(datos: { abierto: boolean; disponible: boolean }) {
+        disponible.disabled = !datos.abierto;
+        if (disponible.disabled) disponible.checked = false;
+        estado.textContent = datos.disponible ? "El chat aparece disponible." : "El chat recibe mensajes pendientes.";
+    }
+
+    function mostrarBandeja(conversaciones: Conversacion[]) {
+        const nuevaFirma = JSON.stringify([id, conversaciones]);
+        if (nuevaFirma === firma) return;
+        firma = nuevaFirma;
+        bandeja.replaceChildren(...conversaciones.map((conversacion) => {
+            const item = document.createElement("li");
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "w-full break-all rounded border border-stone-300 p-2 text-left";
+            boton.setAttribute("aria-pressed", String(conversacion.id === id));
+            boton.textContent = (conversacion.correo || "Visitante") + " · " + fechas.format(new Date(conversacion.actualizada_en));
+            boton.addEventListener("click", () => {
+                id = conversacion.id;
+                historial.dataset.ultimo = "";
+                historial.replaceChildren();
+                formulario.reset();
+                void actualizar();
+            });
+            item.append(boton);
+            return item;
+        }));
+        if (!conversaciones.length) bandeja.textContent = "Aún no hay conversaciones.";
+        const correo = conversaciones.find((conversacion) => conversacion.id === id)?.correo;
+        enlace.hidden = !correo;
+        if (correo) {
+            enlace.href = "mailto:" + encodeURIComponent(correo) + "?subject=Respuesta%20de%20Defensa%20Jur%C3%ADdica%20Sur";
+            enlace.textContent = "Responder por correo";
+        }
+    }
+
+    async function actualizar() {
+        const turno = ++lectura;
+        try {
+            const datos = await solicitar(id ? "?id=" + id : "");
+            if (turno !== lectura) return;
+            mostrarEstado(datos);
+            mostrarBandeja(datos.conversaciones);
+            pintarMensajes(historial, datos.mensajes);
+            formulario.hidden = !id;
+            elegir.hidden = Boolean(id);
+        } catch (e) { error.textContent = (e as Error).message; }
+    }
+
+    async function presencia() {
+        try { mostrarEstado(await solicitar("", { disponible: disponible.checked })); }
+        catch (e) {
+            disponible.checked = false;
+            error.textContent = (e as Error).message;
+        }
+    }
+
+    disponible.addEventListener("change", presencia);
+    window.setInterval(() => { if (disponible.checked) void presencia(); }, 25000);
+    window.setInterval(() => { if (!document.hidden) void actualizar(); }, 6000);
+    formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const boton = formulario.querySelector("button")!;
+        if (boton.disabled) return;
+        const conversacion = id;
+        const texto = new FormData(formulario).get("texto");
+        boton.disabled = true;
+        error.textContent = "";
+        try {
+            await solicitar("", { id: conversacion, texto });
+            if (conversacion === id) formulario.reset();
+            await actualizar();
+        } catch (e) { error.textContent = (e as Error).message; }
+        finally { boton.disabled = false; }
+    });
+    void actualizar();
+</script>
+
+<style>
+    :global(.chat-mensaje) { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f5f4; padding: .65rem; border-radius: .5rem; }
+    button[aria-pressed="true"] { background: #f4e7d6; }
+    [hidden] { display: none !important; }
+</style>
