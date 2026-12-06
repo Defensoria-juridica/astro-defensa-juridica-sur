@@ -16,7 +16,7 @@ interface ConsultaAdmin {
   estado: "pendiente" | "publicada" | "rechazada";
   creada_en: string;
   categorias: { nombre: string } | null;
-  respuestas: Array<{ id: string; contenido: string; publicada: boolean }>;
+  respuestas: Array<{ id: string; contenido: string; publicada: boolean; aviso_estado: "pendiente" | "aceptado" | null }>;
 }
 
 const filtro = Astro.url.searchParams.get("estado") ?? "pendiente";
@@ -25,7 +25,7 @@ const estado = ["pendiente", "publicada", "rechazada"].includes(filtro)
   : "pendiente";
 const mensaje = Astro.url.searchParams.get("mensaje");
 const consultas = await consultarSupabase<ConsultaAdmin[]>(
-  `consultas?select=id,nombre,correo,whatsapp,titulo,detalle,estado,creada_en,categorias(nombre),respuestas(id,contenido,publicada)&estado=eq.${estado}&order=creada_en.desc`,
+  `consultas?select=id,nombre,correo,whatsapp,titulo,detalle,estado,creada_en,categorias(nombre),respuestas(id,contenido,publicada,aviso_estado)&estado=eq.${estado}&order=creada_en.desc`,
 );
 ---
 
@@ -74,7 +74,11 @@ const consultas = await consultarSupabase<ConsultaAdmin[]>(
         <a class:list={{ activo: estado === "publicada" }} href="/admin/consultas?estado=publicada">Publicadas</a>
         <a class:list={{ activo: estado === "rechazada" }} href="/admin/consultas?estado=rechazada">Rechazadas</a>
       </nav>
-      {mensaje && <p class="mensaje">Cambio guardado correctamente.</p>}
+      {mensaje && <p class="mensaje" role="status">{
+        mensaje === "aviso_aceptado" ? "Respuesta publicada. El servicio de correo aceptó el aviso."
+          : mensaje === "aviso_pendiente" ? "Respuesta publicada. El aviso sigue pendiente. Puedes reintentar el envío desde la consulta."
+          : "Cambio guardado correctamente."
+      }</p>}
       {consultas.map((consulta) => (
         <article>
           <p class="meta">{consulta.categorias?.nombre} · {new Date(consulta.creada_en).toLocaleString("es-CL")}</p>
@@ -106,7 +110,19 @@ const consultas = await consultarSupabase<ConsultaAdmin[]>(
             <textarea name="contenido" required minlength="20" maxlength="10000" placeholder="Escribe la orientación jurídica..."></textarea>
             <button>Guardar respuesta y publicar consulta</button>
           </form>
-          {consulta.respuestas?.map((respuesta) => <p class="detalle"><strong>Respuesta guardada:</strong><br />{respuesta.contenido}</p>)}
+          {consulta.respuestas?.map((respuesta) => (
+            <div>
+              <p class="detalle"><strong>Respuesta guardada:</strong><br />{respuesta.contenido}</p>
+              {consulta.estado === "publicada" && respuesta.publicada && respuesta.aviso_estado === "pendiente" && (
+                <form class="respuesta" method="post" action="/api/admin/consultas">
+                  <input type="hidden" name="id" value={consulta.id} />
+                  <input type="hidden" name="respuesta_id" value={respuesta.id} />
+                  <input type="hidden" name="accion" value="reintentar_aviso" />
+                  <button>Reintentar aviso por correo</button>
+                </form>
+              )}
+            </div>
+          ))}
         </article>
       ))}
       {consultas.length === 0 && <p class="vacio">No hay consultas en esta sección.</p>}
