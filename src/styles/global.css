@@ -107,7 +107,7 @@ body {
 
     /* === TOPBAR === */
     .topbar {
-        @apply bg-transparent text-primary-foreground py-[6px] md:py-[10px] relative z-40 hidden md:block;
+        @apply bg-white text-secondary py-[6px] md:py-[10px] relative z-40 hidden md:block;
     }
 
     .topbar-content {
@@ -127,7 +127,7 @@ body {
     }
 
     .contact-link {
-        @apply text-primary-foreground text-[13px] hover:text-primary-foreground/80 transition-colors duration-200;
+        @apply text-secondary text-[13px] underline-offset-4 hover:underline focus-visible:underline;
     }
 
     /* === NAVEGACIÓN PRINCIPAL === */
