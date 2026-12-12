@@ -16,6 +16,8 @@ interface Props {
 }
 
 const { servicio } = Astro.props;
+const esLaboral = servicio.slug === "abogado-laboral-puerto-montt";
+const colorBoton = esLaboral ? "bg-burdeo-claro text-secondary" : "bg-marron text-white";
 const canonicalPath = `/${servicio.slug}/`;
 const structuredData = {
     "@context": "https://schema.org",
@@ -56,20 +58,29 @@ const structuredData = {
     structuredData={structuredData}
 >
     <main class="bg-white">
-        <section class="bg-gradient-to-br from-black via-slate-900 to-black py-24 text-white">
+        <section class:list={[
+            "bg-gradient-to-br py-24 text-white",
+            esLaboral ? "from-secondary via-primary to-secondary" : "from-black via-slate-900 to-black",
+        ]}>
             <div class="container mx-auto px-6 text-center">
-                <p class="mb-4 font-semibold uppercase tracking-[0.2em] text-marron">
+                <p class:list={[
+                    "mb-4 font-semibold uppercase tracking-[0.2em]",
+                    esLaboral ? "text-burdeo-claro" : "text-marron",
+                ]}>
                     Defensa Jurídica Sur
                 </p>
                 <h1 class="mx-auto max-w-4xl text-4xl font-bold leading-tight md:text-6xl">
                     {servicio.encabezado}
                 </h1>
-                <p class="mx-auto mt-7 max-w-3xl text-lg leading-relaxed text-gray-300 md:text-xl">
+                <p class:list={[
+                    "mx-auto mt-7 max-w-3xl text-lg leading-relaxed md:text-xl",
+                    esLaboral ? "text-burdeo-claro" : "text-gray-300",
+                ]}>
                     {servicio.introduccion}
                 </p>
                 <a
                     href="/#contacto"
-                    class="mt-9 inline-block rounded-sm bg-marron px-8 py-4 font-semibold uppercase text-white transition hover:scale-105"
+                    class:list={["mt-9 inline-block rounded-sm px-8 py-4 font-semibold uppercase transition hover:scale-105", colorBoton]}
                 >
                     Solicitar evaluación
                 </a>
@@ -130,15 +141,15 @@ const structuredData = {
             </div>
         </section>
 
-        <section class="bg-black py-16 text-center text-white">
+        <section class:list={["py-16 text-center text-white", esLaboral ? "bg-secondary" : "bg-black"]}>
             <div class="container mx-auto px-6">
                 <h2 class="text-3xl font-bold">Conversemos sobre tu situación</h2>
-                <p class="mx-auto mt-4 max-w-2xl text-gray-300">
+                <p class:list={["mx-auto mt-4 max-w-2xl", esLaboral ? "text-burdeo-claro" : "text-gray-300"]}>
                     Agenda una reunión presencial en Puerto Montt o solicita una evaluación online.
                 </p>
                 <a
                     href="/#contacto"
-                    class="mt-8 inline-block rounded-sm bg-marron px-8 py-4 font-semibold uppercase text-white"
+                    class:list={["mt-8 inline-block rounded-sm px-8 py-4 font-semibold uppercase", colorBoton]}
                 >
                     Contactar al equipo
                 </a>
