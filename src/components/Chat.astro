@@ -2,7 +2,13 @@
 import { horarioTexto } from "../lib/chat";
 ---
 <div class="chat-sitio">
-    <button id="chat-abrir" type="button" aria-expanded="false" aria-controls="chat-panel">Chatea con nosotros</button>
+    <button id="chat-abrir" type="button" aria-label="Chatea con nosotros" aria-expanded="false" aria-controls="chat-panel">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.3-3.3A7.5 7.5 0 1 1 20 11.5Z" />
+            <path d="M9 11.5h7M9 14.5h4" />
+        </svg>
+        <span>Chat</span>
+    </button>
     <section id="chat-panel" hidden aria-labelledby="chat-titulo">
         <header>
             <h2 id="chat-titulo">Chat con el equipo</h2>
@@ -120,10 +126,15 @@ import { horarioTexto } from "../lib/chat";
 </script>
 
 <style>
-    .chat-sitio { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; line-height: 1.4; }
-    button { background: #252321; color: white; border-radius: .65rem; padding: .65rem .9rem; cursor: pointer; }
+    .chat-sitio { position: fixed; left: 50%; bottom: max(.75rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 45; line-height: 1.4; }
+    #chat-abrir { display: flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; border: 1px solid white; border-radius: 999px; font-weight: 600; box-shadow: 0 4px 12px #0003; }
+    @media (max-width: 480px) {
+        #chat-abrir { padding: .55rem; }
+        #chat-abrir span { display: none; }
+    }
+    button { background: #78253e; color: white; border-radius: .65rem; padding: .65rem .9rem; cursor: pointer; }
     button:disabled { opacity: .6; }
-    section { width: min(23rem, calc(100vw - 2rem)); max-height: min(38rem, calc(100dvh - 2rem)); overflow: auto; border: 1px solid #dedad5; border-radius: 1rem; padding: 1rem; background: white; color: #252321; box-shadow: 0 12px 32px #0003; }
+    section { width: min(23rem, calc(100vw - 2rem)); margin-bottom: 6rem; max-height: min(38rem, calc(100dvh - 8rem)); overflow: auto; border: 1px solid #dedad5; border-radius: 1rem; padding: 1rem; background: white; color: #321f27; box-shadow: 0 12px 32px #0003; }
     header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
     h2 { font-weight: 700; }
     p { margin: .5rem 0; }
@@ -132,5 +143,5 @@ import { horarioTexto } from "../lib/chat";
     label { display: block; margin-top: .55rem; font-size: .88rem; }
     [hidden] { display: none !important; }
     input, textarea { display: block; width: 100%; border: 1px solid #76716b; border-radius: .4rem; padding: .45rem; }
-    :global(.chat-mensaje) { white-space: pre-wrap; overflow-wrap: anywhere; padding: .55rem; border-radius: .5rem; background: #f4efea; }
+    :global(.chat-mensaje) { white-space: pre-wrap; overflow-wrap: anywhere; padding: .55rem; border-radius: .5rem; background: #f9f2f4; }
 </style>

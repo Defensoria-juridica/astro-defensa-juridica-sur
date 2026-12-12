@@ -40,7 +40,7 @@ export default function LeafletMap({
                     width="32"
                     height="32"
                     viewBox="0 0 24 24"
-                    fill="#c18f59"
+                    fill="#78253e"
                     stroke="#ffffff"
                     stroke-width="2"
                     stroke-linecap="round"
@@ -62,7 +62,7 @@ export default function LeafletMap({
 
         marker.bindPopup(`
             <div style="text-align: center; font-family: 'Montserrat Variable', sans-serif;">
-                <strong style="color: #c18f59; font-size: 14px;">Estudio Jurídico</strong>
+                <strong style="color: #78253e; font-size: 14px;">Estudio Jurídico</strong>
                 <p style="margin: 5px 0 0 0; font-size: 12px; color: #212529;">
                     O'higgins 167, Edificio Plaza<br/>
                     Oficina 706, Puerto Montt

@@ -24,25 +24,26 @@ body {
     --breakpoint-2xl: 1320px; /* Tu máximo personalizado */
 
     /* Sistema de colores principal */
-    --color-primary: #c18f59;
+    --color-primary: #78253e;
     --color-primary-foreground: #ffffff;
-    --color-secondary: #212529;
+    --color-secondary: #3b1725;
     --color-background: #ffffff;
-    --color-foreground: #212529;
+    --color-foreground: #321f27;
 
     /* Colores del sistema (equivalencias para compatibilidad) */
+    --color-burdeo-claro: #ffd1df;
     --color-negro: #000000;
     --color-blanco: #ffffff;
-    --color-bg-nav: #323232;
-    --color-marron: #c18f59; /* Equivale a --color-primary */
-    --color-gris-text: #898989;
+    --color-bg-nav: #441626;
+    --color-marron: #78253e; /* Equivale a --color-primary */
+    --color-gris-text: #67545c;
     --color-gris-border: #eaeaea;
-    --color-gris-bg: #f8f9fa;
+    --color-gris-bg: #f9f2f4;
 
     /* Variables de navegación */
     --nav-height: 4rem;
-    --nav-bg-default: rgba(0, 0, 0, 0.4);
-    --nav-bg-scrolled: #323232;
+    --nav-bg-default: rgb(49 15 28 / 0.89);
+    --nav-bg-scrolled: #441626;
     --nav-shadow-default: none;
     --nav-shadow-scrolled: 0 10px 15px -3px rgb(0 0 0 / 0.3);
 
@@ -61,20 +62,20 @@ body {
     /* ================== PERSONALIZADOS ======================*/
     .tituloH1 {
         @apply font-montserrat text-4xl md:text-5xl font-bold text-transparent leading-tight;
-        background: linear-gradient(40deg, #202020 0%, #dea054 80%);
+        background: linear-gradient(40deg, #3b1725 0%, #912d4d 80%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .tituloH1Alternative {
         @apply font-montserrat text-4xl md:text-5xl font-bold text-transparent leading-tight;
-        background: linear-gradient(40deg, #ffffff 0%, #dea054 80%);
+        background: linear-gradient(40deg, #ffffff 0%, #ffd1df 80%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
     }
     .textAlternative {
-        @apply text-[19px] font-sans leading-[28px] text-[#898989] font-light;
+        @apply text-[19px] font-sans leading-[28px] text-[#67545c] font-light;
     }
 
     .tituloH3 {
@@ -166,16 +167,16 @@ body {
 
     .nav-link {
         @apply text-sm leading-[1.3] uppercase list-none cursor-pointer ease-out text-blanco outline-none block px-5 py-[15px] rounded-none font-light;
-        @apply hover:text-primary transition duration-300 hover:overline;
+        @apply hover:text-burdeo-claro transition duration-300 hover:overline;
 
         &.nav-link-active {
-            @apply text-primary overline;
+            @apply text-burdeo-claro overline;
         }
     }
 
     /* === TOGGLE MÓVIL === */
     .nav-toggle {
-        @apply lg:hidden p-2 text-blanco hover:text-primary;
+        @apply lg:hidden p-2 text-blanco hover:text-secondary;
         @apply hover:bg-gris-bg rounded-md transition-all duration-200;
         @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
     }
@@ -189,7 +190,7 @@ body {
        ================================= */
 
     .nav-sidebar {
-        @apply fixed top-0 right-0 h-full z-50 lg:hidden bg-negro w-full;
+        @apply fixed top-0 right-0 h-full z-50 lg:hidden bg-secondary w-full;
         @apply transform translate-x-full transition-all;
         transition-duration: var(--transition-slow);
         transition-timing-function: ease-in-out;
@@ -212,7 +213,7 @@ body {
     }
 
     .sidebar-close {
-        @apply p-2 text-secondary hover:text-primary rounded-md;
+        @apply p-2 text-white hover:text-burdeo-claro rounded-md;
         @apply transition-colors duration-200;
         @apply focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2;
     }
@@ -235,11 +236,11 @@ body {
     }
 
     .sidebar-link {
-        @apply text-xl leading-[1.3] uppercase list-none cursor-pointer ease-out text-marron outline-none block px-5 py-[15px] rounded-none font-light;
-        @apply hover:text-primary transition duration-300 hover:overline;
+        @apply text-xl leading-[1.3] uppercase list-none cursor-pointer ease-out text-white outline-none block px-5 py-[15px] rounded-none font-light;
+        @apply hover:text-burdeo-claro transition duration-300 hover:overline;
 
         &.nav-link-active {
-            @apply text-primary overline;
+            @apply text-burdeo-claro overline;
         }
     }
 
