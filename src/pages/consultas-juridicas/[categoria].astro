@@ -46,14 +46,14 @@ const canonicalPath = `/consultas-juridicas/${categoriaActual.slug}/`;
                 <span>{categoriaActual.nombre}</span>
             </nav>
 
-            <header class="rounded-2xl bg-white p-8 shadow-sm md:p-12">
-                <p class="font-semibold uppercase tracking-wider text-marron">
+            <header class="rounded-2xl bg-secondary text-white p-8 shadow-sm md:p-12">
+                <p class="font-semibold uppercase tracking-wider text-burdeo-claro">
                     Centro de consultas
                 </p>
-                <h1 class="mt-3 text-4xl font-bold text-gray-900 md:text-5xl">
+                <h1 class="mt-3 text-4xl font-bold text-white md:text-5xl">
                     Consultas de {categoriaActual.nombre}
                 </h1>
-                <p class="mt-5 max-w-3xl text-lg leading-relaxed text-gray-700">
+                <p class="mt-5 max-w-3xl text-lg leading-relaxed text-burdeo-claro">
                     {categoriaActual.descripcion}
                 </p>
             </header>
@@ -62,7 +62,7 @@ const canonicalPath = `/consultas-juridicas/${categoriaActual.slug}/`;
                 {
                     consultas.map((consulta) => (
                         <article class="rounded-2xl bg-white p-7 shadow-sm">
-                            <h2 class="text-2xl font-bold text-gray-900">
+                            <h2 class="text-2xl font-bold text-secondary">
                                 <a
                                     href={`/consultas-juridicas/${categoriaActual.slug}/${consulta.slug}`}
                                     class="hover:text-marron"
@@ -96,7 +96,7 @@ const canonicalPath = `/consultas-juridicas/${categoriaActual.slug}/`;
             <div class="mt-10 text-center">
                 <a
                     href="/consultas-juridicas/#formulario-consulta"
-                    class="inline-block rounded-full bg-black px-8 py-4 font-bold text-white"
+                    class="inline-block rounded-full bg-secondary px-8 py-4 font-bold text-white"
                 >
                     Enviar una consulta
                 </a>
